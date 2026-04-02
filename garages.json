@@ -1,0 +1,14 @@
+{
+  "+33123456789": {
+    "id": "garage_paris_15",
+    "name": "Garage Auto Paris 15",
+    "to_email": "contact@garage-paris15.fr",
+    "from_email": "noreply@pitcall.fr"
+  },
+  "+33987654321": {
+    "id": "garage_lac_lyon",
+    "name": "Garage du Lac Lyon",
+    "to_email": "direction@garage-lac-lyon.fr",
+    "from_email": "noreply@pitcall.fr"
+  }
+}
