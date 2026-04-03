@@ -1,4 +1,5 @@
 .env
 node_modules/
-voicemail.db
 temp_reports/
+voicemail.db
+data/

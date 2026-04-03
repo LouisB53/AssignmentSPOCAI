@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MechaniCall — Login</title>
+  <style>
+    :root {
+      --purple: #6366f1;
+      --purple-dark: #4f46e5;
+      --purple-soft: #e0e7ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: white;
+      border-radius: 24px;
+      padding: 48px 40px 40px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(79,70,229,0.35);
+    }
+    .logo-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .logo-tagline {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    input:focus {
+      border-color: var(--purple);
+      background: white;
+      box-shadow: 0 0 0 3px var(--purple-soft);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 14px rgba(79,70,229,0.4);
+    }
+    .btn-login:hover { opacity: 0.92; }
+    .btn-login:active { transform: scale(0.99); }
+    .btn-login:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .error-msg {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .error-msg.visible { display: block; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0 20px;
+    }
+
+    .demo-accounts {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .demo-accounts-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .demo-account {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.1s;
+    }
+    .demo-account:hover { background: var(--purple-soft); padding-left: 6px; }
+    .demo-account:not(:last-child) { border-bottom: 1px solid var(--border); }
+    .demo-badge {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .demo-badge.admin { background: #fef9c3; color: #854d0e; }
+    .demo-badge.garage { background: var(--purple-soft); color: var(--purple-dark); }
+    .demo-creds {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .demo-creds strong { color: var(--text); font-weight: 600; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="logo-area">
+    <div class="logo-icon">🔔</div>
+    <div class="logo-name">MechaniCall</div>
+    <div class="logo-tagline">Voicemail Intelligence for Auto Garages</div>
+  </div>
+
+  <div class="error-msg" id="error-msg"></div>
+
+  <form id="login-form">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="Your username" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-login" id="btn-submit">Sign in</button>
+  </form>
+
+  <hr class="divider">
+
+  <div class="demo-accounts">
+    <div class="demo-accounts-title">Demo accounts</div>
+    <div class="demo-account" onclick="fillForm('admin','Admin2025!')">
+      <span class="demo-badge admin">Admin</span>
+      <span class="demo-creds"><strong>admin</strong> — full access, all garages</span>
+    </div>
+    <div class="demo-account" onclick="fillForm('paris15','Paris15!')">
+      <span class="demo-badge garage">Garage</span>
+      <span class="demo-creds"><strong>paris15</strong> — Paris 15 Auto Garage</span>
+    </div>
+    <div class="demo-account" onclick="fillForm('laclyon','Lyon2025!')">
+      <span class="demo-badge garage">Garage</span>
+      <span class="demo-creds"><strong>laclyon</strong> — Lyon Lake Garage</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TOKEN_KEY = 'mechanicall_token';
+
+  // If already logged in, redirect immediately
+  const existing = localStorage.getItem(TOKEN_KEY);
+  if (existing) {
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${existing}` } })
+      .then(r => { if (r.ok) window.location.href = '/dashboard.html'; })
+      .catch(() => {});
+  }
+
+  function fillForm(user, pass) {
+    document.getElementById('username').value = user;
+    document.getElementById('password').value = pass;
+    document.getElementById('username').focus();
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('btn-submit');
+    const errorEl = document.getElementById('error-msg');
+
+    errorEl.classList.remove('visible');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Signing in...';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorEl.textContent = data.error || 'Incorrect credentials';
+        errorEl.classList.add('visible');
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+        return;
+      }
+
+      localStorage.setItem(TOKEN_KEY, data.token);
+      window.location.href = '/dashboard.html';
+    } catch {
+      errorEl.textContent = 'Network error. Please try again.';
+      errorEl.classList.add('visible');
+      btn.disabled = false;
+      btn.textContent = 'Se connecter';
+    }
+  });
+</script>
+</body>
+</html>

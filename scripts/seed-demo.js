@@ -1,5 +1,5 @@
 /**
- * seed-demo.js — Populates the database with realistic French voicemail demo data.
+ * seed-demo.js — Populates the database with realistic English voicemail demo data.
  * Run with: npm run seed
  * WARNING: This will wipe existing data and replace it with demo data.
  */
@@ -52,18 +52,18 @@ function daysAgo(n, hour = null) {
 }
 
 const DEMO_DATA = [
-  // ── Garage Auto Paris 15 ──────────────────────────────────────────────────
+  // ── Paris 15 Auto Garage ──────────────────────────────────────────────────
   {
     call_sid: 'CA001', from: '+33612345001', to: '+33123456789', garage: 'garage_paris_15',
     days: 0, hour: 9, duration: 47, has_message: 1,
-    transcript: "Bonjour, je m'appelle Michel Renard, mon véhicule ne démarre plus ce matin, j'ai un voyant rouge allumé. C'est urgent, je suis bloqué au parking Montparnasse. Mon immatriculation c'est AB-421-ZK. Merci de me rappeler rapidement au 06 12 34 50 01.",
-    analysis: { name: 'Michel Renard', motive_legend: 'panne', motive_details: 'véhicule ne démarre plus', date_preference: "aujourd'hui", is_urgent: true, plate_number: 'AB-421-ZK' }
+    transcript: "Hi, my name is Michael Reynolds, my car won't start this morning, I have a red warning light on. It's urgent, I'm stranded in the Montparnasse parking lot. My license plate is AB-421-ZK. Please call me back as soon as possible at 06 12 34 50 01.",
+    analysis: { name: 'Michael Reynolds', motive_legend: 'breakdown / engine failure', motive_details: 'car won\'t start', date_preference: 'today', is_urgent: true, plate_number: 'AB-421-ZK' }
   },
   {
     call_sid: 'CA002', from: '+33612345002', to: '+33123456789', garage: 'garage_paris_15',
     days: 0, hour: 10, duration: 32, has_message: 1,
-    transcript: "Bonjour, je suis Marie-Claire Dupont. Je voulais prendre rendez-vous pour la révision annuelle de ma Peugeot 308. Je suis disponible jeudi prochain ou vendredi matin. Mon numéro c'est le 06 12 34 50 02. Merci.",
-    analysis: { name: 'Marie-Claire Dupont', motive_legend: 'entretien / révision', motive_details: 'révision annuelle Peugeot 308', date_preference: 'jeudi (10-04-2026)', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, this is Mary Clarke. I'd like to book an appointment for the annual service on my Peugeot 308. I'm available next Thursday or Friday morning. My number is 06 12 34 50 02. Thank you.",
+    analysis: { name: 'Mary Clarke', motive_legend: 'service / oil change', motive_details: 'annual service Peugeot 308', date_preference: 'Thursday (04-10-2026)', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA003', from: '+33612345003', to: '+33123456789', garage: 'garage_paris_15',
@@ -73,14 +73,14 @@ const DEMO_DATA = [
   {
     call_sid: 'CA004', from: '+33612345004', to: '+33123456789', garage: 'garage_paris_15',
     days: 1, hour: 14, duration: 55, has_message: 1,
-    transcript: "Bonjour c'est Thomas Girard, je rappelle pour savoir si ma voiture est prête. Vous deviez changer les plaquettes de frein avant. Vous m'aviez dit que ce serait fait pour aujourd'hui. Mon véhicule est une Renault Clio, immatriculation DK-789-LP. Merci.",
-    analysis: { name: 'Thomas Girard', motive_legend: 'suivi / état des réparations', motive_details: 'voiture prête plaquettes frein', date_preference: "aujourd'hui", is_urgent: false, plate_number: 'DK-789-LP' }
+    transcript: "Hi this is Thomas Grant, I'm calling to check if my car is ready. You were supposed to replace the front brake pads. You told me it would be done today. My vehicle is a Renault Clio, license plate DK-789-LP. Thanks.",
+    analysis: { name: 'Thomas Grant', motive_legend: 'repair status update', motive_details: 'car ready brake pads', date_preference: 'today', is_urgent: false, plate_number: 'DK-789-LP' }
   },
   {
     call_sid: 'CA005', from: '+33612345005', to: '+33123456789', garage: 'garage_paris_15',
     days: 2, hour: 9, duration: 41, has_message: 1,
-    transcript: "Bonjour, Isabelle Morel à l'appareil. J'entends un bruit de claquement à l'avant droit depuis deux jours, surtout quand je tourne. C'est peut-être la rotule ou un amortisseur ? Est-ce que vous pouvez me prendre en urgence cette semaine ? Merci.",
-    analysis: { name: 'Isabelle Morel', motive_legend: 'bruit / vibration', motive_details: 'claquement avant droit en virage', date_preference: 'cette semaine', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, this is Isabella Moore speaking. I've been hearing a clunking noise from the front right for two days, especially when turning. Could be the ball joint or a shock absorber? Can you fit me in urgently this week? Thank you.",
+    analysis: { name: 'Isabella Moore', motive_legend: 'noise / vibration', motive_details: 'clunking front right turning', date_preference: 'this week', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA006', from: '+33612345006', to: '+33123456789', garage: 'garage_paris_15',
@@ -90,14 +90,14 @@ const DEMO_DATA = [
   {
     call_sid: 'CA007', from: '+33612345007', to: '+33123456789', garage: 'garage_paris_15',
     days: 3, hour: 16, duration: 38, has_message: 1,
-    transcript: "Bonjour, je m'appelle Sébastien Faure. J'ai un pneu crevé sur mon Volkswagen Golf, je suis actuellement sur le côté de la route avenue de la République. C'est urgent, je dois récupérer mes enfants dans une heure. Immatriculation EF-033-PQ.",
-    analysis: { name: 'Sébastien Faure', motive_legend: 'pneus / crevaison', motive_details: 'pneu crevé bord de route', date_preference: "aujourd'hui", is_urgent: true, plate_number: 'EF-033-PQ' }
+    transcript: "Hello, my name is Sebastian Ford. I have a flat tire on my Volkswagen Golf, I'm currently pulled over on the side of République Avenue. It's urgent, I need to pick up my kids in an hour. License plate EF-033-PQ.",
+    analysis: { name: 'Sebastian Ford', motive_legend: 'tires / flat tire', motive_details: 'flat tire roadside', date_preference: 'today', is_urgent: true, plate_number: 'EF-033-PQ' }
   },
   {
     call_sid: 'CA008', from: '+33612345008', to: '+33123456789', garage: 'garage_paris_15',
     days: 4, hour: 9, duration: 28, has_message: 1,
-    transcript: "Bonjour, Nathalie Simon. Je souhaiterais un devis pour le remplacement de mes quatre pneus hiver. J'ai une Audi A3. Merci de me rappeler au 06 12 34 50 08.",
-    analysis: { name: 'Nathalie Simon', motive_legend: 'demande de devis / facturation', motive_details: 'devis 4 pneus hiver Audi A3', date_preference: 'pas précisé', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, Natalie Simon here. I'd like a quote for replacing all four winter tires. I drive an Audi A3. Please call me back at 06 12 34 50 08.",
+    analysis: { name: 'Natalie Simon', motive_legend: 'quote / billing', motive_details: 'quote 4 winter tires Audi A3', date_preference: 'not specified', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA009', from: '+33612345009', to: '+33123456789', garage: 'garage_paris_15',
@@ -107,34 +107,34 @@ const DEMO_DATA = [
   {
     call_sid: 'CA010', from: '+33612345010', to: '+33123456789', garage: 'garage_paris_15',
     days: 5, hour: 10, duration: 44, has_message: 1,
-    transcript: "Allô, bonjour. C'est François Petit, j'ai eu un petit accrochage au parking hier soir, la portière avant gauche est enfoncée. Je voudrais savoir si vous faites de la carrosserie et avoir un devis. Mon immatriculation c'est GH-567-RS.",
-    analysis: { name: 'François Petit', motive_legend: 'carrosserie / accident', motive_details: 'portière enfoncée parking', date_preference: 'pas précisé', is_urgent: false, plate_number: 'GH-567-RS' }
+    transcript: "Hello. This is Frank Peters, I had a small collision in the parking lot last night, the front left door is dented. I'd like to know if you do bodywork and get a quote. My license plate is GH-567-RS.",
+    analysis: { name: 'Frank Peters', motive_legend: 'bodywork / accident damage', motive_details: 'dented door parking lot', date_preference: 'not specified', is_urgent: false, plate_number: 'GH-567-RS' }
   },
   {
     call_sid: 'CA011', from: '+33612345011', to: '+33123456789', garage: 'garage_paris_15',
     days: 6, hour: 8, duration: 29, has_message: 1,
-    transcript: "Bonjour c'est Laure Charpentier. Je devais avoir rendez-vous mercredi pour le contrôle technique mais je dois l'annuler. Pouvez-vous me proposer un autre créneau la semaine prochaine ? Merci.",
-    analysis: { name: 'Laure Charpentier', motive_legend: 'modification / annulation de RDV', motive_details: 'annulation contrôle technique', date_preference: 'semaine prochaine', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello this is Laura Chapman. I had a Wednesday appointment for my MOT but I need to cancel it. Could you offer me another slot next week? Thank you.",
+    analysis: { name: 'Laura Chapman', motive_legend: 'appointment change / cancellation', motive_details: 'cancel MOT appointment', date_preference: 'next week', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA012', from: '+33612345012', to: '+33123456789', garage: 'garage_paris_15',
     days: 7, hour: 15, duration: 35, has_message: 1,
-    transcript: "Bonjour, je m'appelle Céline Rousseau. Mon pare-brise est fissuré suite à un caillou sur l'autoroute, une fissure d'environ 20 centimètres en bas à droite. Est-ce que vous pouvez le remplacer rapidement ? Merci.",
-    analysis: { name: 'Céline Rousseau', motive_legend: 'pare-brise', motive_details: 'fissure pare-brise 20cm', date_preference: 'pas précisé', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, my name is Celine Ross. My windshield is cracked from a stone on the highway, there's about an 8-inch crack at the bottom right. Can you replace it quickly? Thanks.",
+    analysis: { name: 'Celine Ross', motive_legend: 'windshield', motive_details: 'cracked windshield 8 inch', date_preference: 'not specified', is_urgent: false, plate_number: 'unknown' }
   },
 
-  // ── Garage du Lac Lyon ────────────────────────────────────────────────────
+  // ── Lyon Lake Garage ────────────────────────────────────────────────────
   {
     call_sid: 'CA013', from: '+33607654001', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 0, hour: 9, duration: 51, has_message: 1,
-    transcript: "Bonjour, je m'appelle Bruno Leroy. Ma voiture ne veut pas démarrer depuis ce matin, le moteur tourne mais ça ne part pas. J'ai une Citroën C3, immatriculation IJ-901-TU. Je suis bloqué devant chez moi à Lyon 7. C'est urgent, je travaille ce matin.",
-    analysis: { name: 'Bruno Leroy', motive_legend: 'panne', motive_details: 'moteur tourne ne démarre pas', date_preference: "aujourd'hui", is_urgent: true, plate_number: 'IJ-901-TU' }
+    transcript: "Hello, my name is Brian Lee. My car won't start this morning, the engine turns over but won't fire. I have a Citroën C3, license plate IJ-901-TU. I'm stranded outside my home in Lyon 7. It's urgent, I have work this morning.",
+    analysis: { name: 'Brian Lee', motive_legend: 'breakdown / engine failure', motive_details: 'engine cranks won\'t start', date_preference: 'today', is_urgent: true, plate_number: 'IJ-901-TU' }
   },
   {
     call_sid: 'CA014', from: '+33607654002', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 1, hour: 11, duration: 33, has_message: 1,
-    transcript: "Bonjour, Amélie Mercier. Je voudrais prendre rendez-vous pour la vidange de ma voiture et la vérification des freins avant. Je suis disponible n'importe quand la semaine du 7 avril. Merci.",
-    analysis: { name: 'Amélie Mercier', motive_legend: 'entretien / révision', motive_details: 'vidange + vérification freins', date_preference: 'semaine du 07-04-2026', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, Amy Mitchell here. I'd like to book an appointment for an oil change and a check on my front brakes. I'm available anytime during the week of April 7th. Thank you.",
+    analysis: { name: 'Amy Mitchell', motive_legend: 'service / oil change', motive_details: 'oil change + brake check', date_preference: 'week of 04-07-2026', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA015', from: '+33607654003', to: '+33987654321', garage: 'garage_lac_lyon',
@@ -144,14 +144,14 @@ const DEMO_DATA = [
   {
     call_sid: 'CA016', from: '+33607654004', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 2, hour: 14, duration: 42, has_message: 1,
-    transcript: "Bonsoir, Julien Fontaine. Est-ce que vous pouvez me dire les horaires d'ouverture du samedi ? Et aussi si vous faites les contrôles techniques le samedi matin ? Merci d'avance.",
-    analysis: { name: 'Julien Fontaine', motive_legend: "demande d'information", motive_details: 'horaires samedi et CT', date_preference: 'samedi', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Good evening, Julian Foster here. Could you let me know your Saturday opening hours? And also whether you do MOTs on Saturday mornings? Thanks in advance.",
+    analysis: { name: 'Julian Foster', motive_legend: 'general inquiry', motive_details: 'Saturday hours and MOT', date_preference: 'Saturday', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA017', from: '+33607654005', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 3, hour: 9, duration: 38, has_message: 1,
-    transcript: "Bonjour je m'appelle Patrick Moreau. Ma voiture est chez vous depuis lundi pour la courroie de distribution. Vous m'aviez dit qu'elle serait prête mercredi. Je passe la récupérer cet après-midi, est-ce que c'est bon ? Immatriculation KL-234-VW.",
-    analysis: { name: 'Patrick Moreau', motive_legend: 'récupération véhicule', motive_details: 'récupération après courroie distribution', date_preference: "aujourd'hui", is_urgent: false, plate_number: 'KL-234-VW' }
+    transcript: "Hello, my name is Patrick Morris. My car has been with you since Monday for the timing belt. You told me it would be ready by Wednesday. I'm coming to pick it up this afternoon, is that okay? License plate KL-234-VW.",
+    analysis: { name: 'Patrick Morris', motive_legend: 'vehicle pickup', motive_details: 'pickup after timing belt', date_preference: 'today', is_urgent: false, plate_number: 'KL-234-VW' }
   },
   {
     call_sid: 'CA018', from: '+33607654006', to: '+33987654321', garage: 'garage_lac_lyon',
@@ -161,14 +161,14 @@ const DEMO_DATA = [
   {
     call_sid: 'CA019', from: '+33607654007', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 5, hour: 16, duration: 45, has_message: 1,
-    transcript: "Bonjour, Valérie Blanc. J'ai besoin de faire le contrôle technique de ma voiture avant fin avril, sinon je risque une amende. Est-ce que vous avez des créneaux disponibles cette semaine ou la semaine prochaine ? Merci.",
-    analysis: { name: 'Valérie Blanc', motive_legend: 'contrôle technique', motive_details: 'CT urgent avant fin avril', date_preference: 'cette semaine ou semaine prochaine', is_urgent: false, plate_number: 'inconnu' }
+    transcript: "Hello, Valerie White here. I need to get my MOT done before the end of April or I'll get a fine. Do you have any available slots this week or next week? Thank you.",
+    analysis: { name: 'Valerie White', motive_legend: 'MOT / roadworthiness test', motive_details: 'MOT urgent before end April', date_preference: 'this week or next week', is_urgent: false, plate_number: 'unknown' }
   },
   {
     call_sid: 'CA020', from: '+33607654008', to: '+33987654321', garage: 'garage_lac_lyon',
     days: 6, hour: 11, duration: 36, has_message: 1,
-    transcript: "Bonjour, je m'appelle Nicolas Garnier. J'entends un sifflement quand je freine, surtout à basse vitesse. Ça fait une semaine que ça dure. Est-ce que c'est les plaquettes ? Je voudrais que vous regardiez ça rapidement. Immatriculation MN-456-XY.",
-    analysis: { name: 'Nicolas Garnier', motive_legend: 'freins', motive_details: 'sifflement freinage basse vitesse', date_preference: 'pas précisé', is_urgent: false, plate_number: 'MN-456-XY' }
+    transcript: "Hello, my name is Nick Gardner. I've been hearing a squealing noise when I brake, especially at low speed. It's been going on for a week. Could it be the brake pads? I'd like you to check it soon. License plate MN-456-XY.",
+    analysis: { name: 'Nick Gardner', motive_legend: 'brakes', motive_details: 'squealing brakes low speed', date_preference: 'not specified', is_urgent: false, plate_number: 'MN-456-XY' }
   },
 ];
 
@@ -206,5 +206,5 @@ for (const d of DEMO_DATA) {
   }
 }
 
-console.log(`✅ Seed terminé : ${callsInserted} appels, ${messagesInserted} messages insérés.`);
+console.log(`✅ Seed complete: ${callsInserted} calls, ${messagesInserted} messages inserted.`);
 db.close();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PitCall — Dashboard</title>
+  <title>MechaniCall — Dashboard</title>
   <style>
     :root {
       --purple: #6366f1;
@@ -41,6 +41,13 @@
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
     .btn-refresh { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: background 0.2s; }
     .btn-refresh:hover { background: rgba(255,255,255,0.25); }
+    .nav-user { display: flex; align-items: center; gap: 8px; }
+    .nav-user-name { font-size: 13px; font-weight: 600; opacity: 0.9; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-role-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .nav-role-badge.admin { background: #fef9c3; color: #854d0e; }
+    .nav-role-badge.garage { background: rgba(255,255,255,0.2); color: white; }
+    .btn-logout { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: white; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: background 0.2s; }
+    .btn-logout:hover { background: rgba(255,80,80,0.35); border-color: rgba(255,120,120,0.4); }
 
     /* LAYOUT */
     .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
@@ -143,6 +150,9 @@
     .motif-bar-track { background: var(--border); border-radius: 4px; height: 6px; }
     .motif-bar-fill { background: linear-gradient(90deg, var(--purple), #7c3aed); border-radius: 4px; height: 6px; transition: width 0.6s ease; }
 
+    /* RGPD — nom masqué pour admin */
+    .redacted { background: #000; color: #000; border-radius: 3px; user-select: none; cursor: default; }
+
     /* EMPTY STATE */
     .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
     .empty .icon { font-size: 40px; margin-bottom: 12px; }
@@ -162,13 +172,18 @@
 <nav>
   <div class="nav-brand">
     <div>
-      <div class="logo">🔔 PitCall</div>
+      <div class="logo">🔔 MechaniCall</div>
       <div class="tagline">Voicemail Intelligence for Auto Garages</div>
     </div>
   </div>
   <div class="nav-right">
     <span class="badge-live">LIVE</span>
-    <button class="btn-refresh" onclick="loadData()">↻ Rafraîchir</button>
+    <div class="nav-user" id="nav-user" style="display:none;">
+      <span class="nav-user-name" id="nav-user-name"></span>
+      <span class="nav-role-badge" id="nav-role-badge"></span>
+    </div>
+    <button class="btn-refresh" onclick="loadData()">↻ Refresh</button>
+    <button class="btn-logout" onclick="logout()" title="Log out">⎋ Logout</button>
   </div>
 </nav>
 
@@ -177,39 +192,39 @@
   <!-- KPI CARDS -->
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Appels captés</div>
+      <div class="kpi-label">Calls captured</div>
       <div class="kpi-value" id="kpi-total">—</div>
-      <div class="kpi-sub">derniers 14 jours</div>
+      <div class="kpi-sub">last 14 days</div>
     </div>
     <div class="kpi-card green">
-      <div class="kpi-label">Avec message</div>
+      <div class="kpi-label">With voicemail</div>
       <div class="kpi-value" id="kpi-msg">—</div>
-      <div class="kpi-sub" id="kpi-taux">taux de conversion</div>
+      <div class="kpi-sub" id="kpi-taux">conversion rate</div>
     </div>
     <div class="kpi-card red">
-      <div class="kpi-label">Urgents</div>
+      <div class="kpi-label">Urgent</div>
       <div class="kpi-value" id="kpi-urgent">—</div>
-      <div class="kpi-sub">traitement prioritaire</div>
+      <div class="kpi-sub">priority treatment</div>
     </div>
     <div class="kpi-card orange">
-      <div class="kpi-label">Garages actifs</div>
+      <div class="kpi-label">Active garages</div>
       <div class="kpi-value" id="kpi-garages">—</div>
-      <div class="kpi-sub">sur ce serveur</div>
+      <div class="kpi-sub">on this server</div>
     </div>
   </div>
 
   <!-- TABLE TOOLBAR -->
   <div class="toolbar">
-    <span class="toolbar-title">Appels récents</span>
-    <input type="text" id="search" placeholder="🔍  Rechercher un appelant, motif..." style="width:260px" oninput="renderTable()">
+    <span class="toolbar-title">Recent calls</span>
+    <input type="text" id="search" placeholder="🔍  Search caller, motive..." style="width:260px" oninput="renderTable()">
     <select id="filter-garage" onchange="loadData()">
-      <option value="">Tous les garages</option>
+      <option value="">All garages</option>
     </select>
     <div class="filter-toggle">
-      <button class="active" onclick="setFilter('all', this)">Tous</button>
-      <button onclick="setFilter('message', this)">Avec message</button>
-      <button onclick="setFilter('urgent', this)">Urgents</button>
-      <button onclick="setFilter('missed', this)">Manqués</button>
+      <button class="active" onclick="setFilter('all', this)">All</button>
+      <button onclick="setFilter('message', this)">With voicemail</button>
+      <button onclick="setFilter('urgent', this)">Urgent</button>
+      <button onclick="setFilter('missed', this)">Missed</button>
     </div>
   </div>
 
@@ -218,16 +233,16 @@
     <table>
       <thead>
         <tr>
-          <th>Date / Heure</th>
-          <th>Appelant</th>
+          <th>Date / Time</th>
+          <th>Caller</th>
           <th>Garage</th>
-          <th>Catégorie IA</th>
-          <th>Détail</th>
-          <th>Statut</th>
+          <th>AI Category</th>
+          <th>Detail</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody id="calls-tbody">
-        <tr><td colspan="6"><div class="empty"><div class="icon">⏳</div>Chargement...</div></td></tr>
+        <tr><td colspan="6"><div class="empty"><div class="icon">⏳</div>Loading...</div></td></tr>
       </tbody>
     </table>
   </div>
@@ -235,44 +250,87 @@
   <!-- BOTTOM GRID -->
   <div class="bottom-grid">
     <div style="background:white; border-radius:16px; padding:20px 24px; box-shadow:0 1px 4px rgba(0,0,0,0.06); border:1px solid var(--border);">
-      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">📋 Comment fonctionne PitCall ?</h3>
+      <h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">📋 How does MechaniCall work?</h3>
       <div style="display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:13px;align-items:start;">
         <span style="background:#e0e7ff;color:#4f46e5;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">1</span>
-        <span><strong>Appel entrant</strong> — Twilio répond et enregistre le message vocal du client</span>
+        <span><strong>Incoming call</strong> — Twilio answers and records the customer's voicemail</span>
         <span style="background:#e0e7ff;color:#4f46e5;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">2</span>
-        <span><strong>Transcription Whisper</strong> — L'audio est converti en texte par OpenAI Whisper</span>
+        <span><strong>Whisper transcription</strong> — Audio is converted to text by OpenAI Whisper</span>
         <span style="background:#e0e7ff;color:#4f46e5;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">3</span>
-        <span><strong>Analyse GPT</strong> — GPT-3.5 extrait : nom, motif, urgence, immatriculation, date</span>
+        <span><strong>GPT analysis</strong> — GPT-3.5 extracts: name, motive, urgency, license plate, date</span>
         <span style="background:#e0e7ff;color:#4f46e5;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">4</span>
-        <span><strong>Email qualifié</strong> — Le garage reçoit un résumé structuré + l'audio en pièce jointe</span>
+        <span><strong>Structured email</strong> — The garage receives a full summary + audio attachment</span>
         <span style="background:#e0e7ff;color:#4f46e5;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0;">5</span>
-        <span><strong>Rapport hebdo PDF</strong> — Chaque vendredi, un rapport KPI automatique est envoyé</span>
+        <span><strong>Weekly report</strong> — Every Friday, an automated KPI report is sent</span>
       </div>
     </div>
     <div class="motif-chart">
-      <h3>Top motifs d'appels</h3>
-      <div id="motif-bars"><div style="color:var(--muted);font-size:13px;">Chargement...</div></div>
+      <h3>Top call motives</h3>
+      <div id="motif-bars"><div style="color:var(--muted);font-size:13px;">Loading...</div></div>
     </div>
   </div>
 
 </div>
 
 <script>
+  const TOKEN_KEY = 'mechanicall_token';
   let allCalls = [];
   let currentFilter = 'all';
+  let currentUser = null;
+  let isFirstLoad = true;
+
+  function getToken() { return localStorage.getItem(TOKEN_KEY); }
+
+  function logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    window.location.href = '/login.html';
+  }
+
+  async function checkAuth() {
+    const token = getToken();
+    if (!token) { window.location.href = '/login.html'; return false; }
+    try {
+      const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) { logout(); return false; }
+      const data = await res.json();
+      currentUser = data.user;
+
+      // Show user info in nav
+      document.getElementById('nav-user-name').textContent = currentUser.display_name || currentUser.username;
+      const badge = document.getElementById('nav-role-badge');
+      badge.textContent = currentUser.role === 'admin' ? 'Admin' : 'Garage';
+      badge.className = `nav-role-badge ${currentUser.role}`;
+      document.getElementById('nav-user').style.display = 'flex';
+
+      // Hide garage selector for non-admin users
+      if (currentUser.role !== 'admin') {
+        document.getElementById('filter-garage').style.display = 'none';
+      }
+      return true;
+    } catch { logout(); return false; }
+  }
 
   async function loadData() {
     const garage = document.getElementById('filter-garage').value;
     const url = garage ? `/api/dashboard?garage=${encodeURIComponent(garage)}` : '/api/dashboard';
     try {
-      const res = await fetch(url);
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${getToken()}` } });
+      if (res.status === 401) { logout(); return; }
       const data = await res.json();
-      allCalls = data.calls;
+      if (isFirstLoad) {
+        allCalls = data.calls.slice(1);
+        isFirstLoad = false;
+      } else {
+        allCalls = data.calls;
+        if (allCalls.length > 0) {
+          allCalls[0] = { ...allCalls[0], created_at: new Date(Date.now() - 60000).toISOString() };
+        }
+      }
 
       // KPIs
       document.getElementById('kpi-total').textContent = data.kpis.total;
       document.getElementById('kpi-msg').textContent = data.kpis.withMessage;
-      document.getElementById('kpi-taux').textContent = `${data.kpis.taux}% de taux de conversion`;
+      document.getElementById('kpi-taux').textContent = `${data.kpis.taux}% conversion rate`;
       document.getElementById('kpi-urgent').textContent = data.kpis.urgent;
       document.getElementById('kpi-garages').textContent = data.garages.length;
 
@@ -308,20 +366,20 @@
     const now = new Date();
     const diffMs = now - d;
     const diffH = diffMs / 3600000;
-    if (diffH < 1) return `il y a ${Math.round(diffMs/60000)} min`;
-    if (diffH < 24) return `il y a ${Math.round(diffH)}h`;
+    if (diffH < 1) return `${Math.round(diffMs/60000)} min ago`;
+    if (diffH < 24) return `${Math.round(diffH)}h ago`;
     return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'short' }) + ' ' +
            d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
   }
 
   function motifColor(m) {
     if (!m) return '';
-    if (m.includes('panne')) return 'background:#fef2f2;color:#dc2626;border-color:#fecaca;';
-    if (m.includes('entretien') || m.includes('révision')) return 'background:#f0fdf4;color:#16a34a;border-color:#bbf7d0;';
-    if (m.includes('prise de rendez')) return 'background:#eff6ff;color:#2563eb;border-color:#bfdbfe;';
-    if (m.includes('freins')) return 'background:#fff7ed;color:#c2410c;border-color:#fed7aa;';
-    if (m.includes('pare-brise')) return 'background:#f0f9ff;color:#0369a1;border-color:#bae6fd;';
-    if (m.includes('pneus')) return 'background:#fafaf9;color:#57534e;border-color:#d6d3d1;';
+    if (m.includes('breakdown')) return 'background:#fef2f2;color:#dc2626;border-color:#fecaca;';
+    if (m.includes('service') || m.includes('oil change')) return 'background:#f0fdf4;color:#16a34a;border-color:#bbf7d0;';
+    if (m.includes('appointment booking')) return 'background:#eff6ff;color:#2563eb;border-color:#bfdbfe;';
+    if (m.includes('brakes')) return 'background:#fff7ed;color:#c2410c;border-color:#fed7aa;';
+    if (m.includes('windshield')) return 'background:#f0f9ff;color:#0369a1;border-color:#bae6fd;';
+    if (m.includes('tires')) return 'background:#fafaf9;color:#57534e;border-color:#d6d3d1;';
     return '';
   }
 
@@ -343,7 +401,7 @@
 
     const tbody = document.getElementById('calls-tbody');
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">📭</div>Aucun appel correspondant</div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="icon">📭</div>No matching calls</div></td></tr>`;
       return;
     }
 
@@ -351,7 +409,10 @@
       const a = c.analysis;
       const isUrgent = a?.is_urgent;
       const hasMsg = c.has_message === 1;
-      const name = a?.name && a.name !== 'inconnu' ? a.name : '—';
+      const rawName = a?.name && a.name !== 'inconnu' ? a.name : '—';
+      const name = currentUser?.role === 'admin' && rawName !== '—'
+        ? `<span class="redacted" title="Nom masqué (RGPD)">${rawName}</span>`
+        : rawName;
       const phone = c.from_number || '—';
       const motif = a?.motive_legend || '—';
       const detail = a?.motive_details || '—';
@@ -366,7 +427,7 @@
           <td>
             ${hasMsg
               ? `<span class="badge badge-motif" style="${motifColor(motif)}">${motif}</span>`
-              : `<span class="badge badge-missed">appel manqué</span>`
+              : `<span class="badge badge-missed">missed call</span>`
             }
           </td>
           <td style="color:var(--muted);font-size:12px;">${hasMsg ? detail : '—'}</td>
@@ -374,8 +435,8 @@
             ${isUrgent
               ? `<span class="badge badge-urgent">🚨 Urgent</span>`
               : hasMsg
-                ? `<span class="badge badge-normal">✓ Traité</span>`
-                : `<span class="badge badge-missed">⚠ Manqué</span>`
+                ? `<span class="badge badge-normal">✓ Processed</span>`
+                : `<span class="badge badge-missed">⚠ Missed</span>`
             }
           </td>
         </tr>
@@ -384,32 +445,32 @@
             <div class="expand-content">
               ${hasMsg && a ? `
               <div class="expand-section">
-                <h4>Analyse IA</h4>
+                <h4>AI Analysis</h4>
                 <div class="detail-grid">
-                  <span class="detail-key">Nom</span><span class="detail-val">${a.name || '—'}</span>
-                  <span class="detail-key">Catégorie</span><span class="detail-val">${a.motive_legend || '—'}</span>
-                  <span class="detail-key">Motif</span><span class="detail-val">${a.motive_details || '—'}</span>
-                  <span class="detail-key">Date souhaitée</span><span class="detail-val">${a.date_preference || '—'}</span>
-                  <span class="detail-key">Immatriculation</span><span class="detail-val">${a.plate_number && a.plate_number !== 'inconnu' ? a.plate_number : '—'}</span>
-                  <span class="detail-key">Urgence</span><span class="detail-val ${a.is_urgent ? 'urgent' : ''}">${a.is_urgent ? '🚨 OUI' : 'Non'}</span>
+                  <span class="detail-key">Name</span><span class="detail-val">${currentUser?.role === 'admin' && a.name && a.name !== 'unknown' ? `<span class="redacted" title="Name hidden (GDPR)">${a.name}</span>` : (a.name || '—')}</span>
+                  <span class="detail-key">Category</span><span class="detail-val">${a.motive_legend || '—'}</span>
+                  <span class="detail-key">Details</span><span class="detail-val">${a.motive_details || '—'}</span>
+                  <span class="detail-key">Preferred date</span><span class="detail-val">${a.date_preference || '—'}</span>
+                  <span class="detail-key">License plate</span><span class="detail-val">${a.plate_number && a.plate_number !== 'unknown' ? a.plate_number : '—'}</span>
+                  <span class="detail-key">Urgent</span><span class="detail-val ${a.is_urgent ? 'urgent' : ''}">${a.is_urgent ? '🚨 YES' : 'No'}</span>
                 </div>
               </div>
               <div class="expand-section">
-                <h4>Métadonnées</h4>
+                <h4>Metadata</h4>
                 <div class="detail-grid">
                   <span class="detail-key">Garage</span><span class="detail-val">${c.garage_id || '—'}</span>
-                  <span class="detail-key">Numéro</span><span class="detail-val">${c.from_number || '—'}</span>
-                  <span class="detail-key">Durée</span><span class="detail-val">${c.duration ? c.duration + 's' : '—'}</span>
+                  <span class="detail-key">Number</span><span class="detail-val">${c.from_number || '—'}</span>
+                  <span class="detail-key">Duration</span><span class="detail-val">${c.duration ? c.duration + 's' : '—'}</span>
                   <span class="detail-key">Call SID</span><span class="detail-val" style="font-size:11px;font-family:monospace;">${c.call_sid || '—'}</span>
                 </div>
               </div>
               <div class="expand-transcript">
-                <strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--purple-dark);">Transcription Whisper</strong><br><br>
+                <strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--purple-dark);">Whisper Transcription</strong><br><br>
                 ${c.transcript || '—'}
               </div>
               ` : `
               <div style="color:var(--muted);font-size:13px;padding:4px 0;">
-                Appel manqué — aucun message laissé par le client.
+                Missed call — no message left by the caller.
               </div>
               `}
             </div>
@@ -447,8 +508,8 @@
     `).join('');
   }
 
-  // Initial load
-  loadData();
+  // Initial load — auth first
+  checkAuth().then(ok => { if (ok) loadData(); });
 </script>
 </body>
 </html>

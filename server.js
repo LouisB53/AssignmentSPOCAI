@@ -4,8 +4,10 @@ import FormData from "form-data";
 import sgMail from "@sendgrid/mail";
 import fs from "fs";
 import dotenv from "dotenv";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcryptjs";
 import { extractInfoGPT } from "./utils/gpt-extractor.js";
-import { saveCall, saveMessage, getAllCalls, getRecentCalls } from "./db.js";
+import { saveCall, saveMessage, getAllCalls, getRecentCalls, findUserByUsername } from "./db.js";
 import { escapeHtml, normalizePhone } from "./utils/extractors.js";
 import { DateTime } from "luxon";
 import Twilio from "twilio";
@@ -14,6 +16,21 @@ import db from "./db.js";
 dotenv.config();
 
 const BCC_MONITOR = process.env.BCC_EMAIL || "";
+const JWT_SECRET = process.env.JWT_SECRET || "pitcall-dev-secret-change-in-prod";
+
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Non authentifié" });
+  }
+  const token = authHeader.slice(7);
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ error: "Token invalide ou expiré" });
+  }
+}
 
 const app = express();
 
@@ -49,11 +66,40 @@ function toParisTime(rawDate) {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// AUTH ROUTES
+// ─────────────────────────────────────────────────────────────────────────────
+
+app.post("/api/auth/login", async (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) return res.status(400).json({ error: "Champs manquants" });
+
+  const user = findUserByUsername(username);
+  if (!user) return res.status(401).json({ error: "Identifiants incorrects" });
+
+  const valid = await bcrypt.compare(password, user.password_hash);
+  if (!valid) return res.status(401).json({ error: "Identifiants incorrects" });
+
+  const token = jwt.sign(
+    { id: user.id, username: user.username, role: user.role, garage_id: user.garage_id, display_name: user.display_name },
+    JWT_SECRET,
+    { expiresIn: "24h" }
+  );
+  res.json({ token, user: { username: user.username, role: user.role, garage_id: user.garage_id, display_name: user.display_name } });
+});
+
+app.get("/api/auth/me", authMiddleware, (req, res) => {
+  const { id, iat, exp, ...safeUser } = req.user;
+  res.json({ user: safeUser });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // DASHBOARD API
 // ─────────────────────────────────────────────────────────────────────────────
 
-app.get("/api/dashboard", (req, res) => {
-  const { garage } = req.query;
+app.get("/api/dashboard", authMiddleware, (req, res) => {
+  const user = req.user;
+  // Garage users are locked to their own data; admin can filter freely
+  const garage = user.role === "admin" ? req.query.garage : user.garage_id;
 
   let query = `
     SELECT c.id, c.call_sid, c.from_number, c.garage_id, c.has_message,
@@ -128,17 +174,17 @@ async function processVoicemail(payload) {
   const hasValidRecording = RecordingSid && durationSeconds > 3;
 
   if (!hasValidRecording) {
-    const history = getRecentCalls(From, garage.name);
+    const history = getRecentCalls(From, garage.id);
     let historyHtml = history.length >= 1
-      ? `<p><strong>Historique récent :</strong></p><ul>${history.map(h =>
-          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "avec message" : "sans message"}</li>`
+      ? `<p><strong>Recent history:</strong></p><ul>${history.map(h =>
+          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "with voicemail" : "no voicemail"}</li>`
         ).join("")}</ul><hr>`
       : "";
 
     await sgMail.send({
       to: garage.to_email, bcc: BCC_MONITOR, from: garage.from_email,
-      subject: `📞 Appel manqué sans message de ${From}`,
-      html: `<p><strong>Appelant :</strong> ${From}</p><p>Aucun message laissé.</p>${historyHtml}`
+      subject: `📞 Missed call, no voicemail from ${From}`,
+      html: `<p><strong>Caller:</strong> ${From}</p><p>No message left.</p>${historyHtml}`
     });
     return;
   }
@@ -195,19 +241,19 @@ async function processVoicemail(payload) {
 
     const summaryLines = [
       priorityTag && `**${priorityTag}**`,
-      `**Catégorie :** ${motive_legend}`,
-      `**Motif détaillé :** ${motive_details}`,
-      `**Date souhaitée :** ${date_preference}`,
-      `**Appelant :** ${name} (${fromPhone})`,
-      plate_number && plate_number !== 'inconnu' && `**Immatriculation :** ${plate_number}`,
+      `**Category:** ${motive_legend}`,
+      `**Details:** ${motive_details}`,
+      `**Preferred date:** ${date_preference}`,
+      `**Caller:** ${name} (${fromPhone})`,
+      plate_number && plate_number !== 'unknown' && `**License plate:** ${plate_number}`,
       `—`,
-      `Rappel rapide recommandé.`,
+      `Quick callback recommended.`,
     ].filter(Boolean);
 
-    const history = getRecentCalls(From, garage.name);
+    const history = getRecentCalls(From, garage.id);
     let historyHtml = history.length >= 1
-      ? `<p><strong>Historique récent :</strong></p><ul>${history.map(h =>
-          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "avec message" : "sans message"}</li>`
+      ? `<p><strong>Recent history:</strong></p><ul>${history.map(h =>
+          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "with voicemail" : "no voicemail"}</li>`
         ).join("")}</ul><hr>`
       : "";
 
@@ -221,7 +267,7 @@ async function processVoicemail(payload) {
             ? `<p style="margin:0 0 4px 0;"><strong>${match[1]}:</strong> ${match[2]}</p>`
             : `<p style="margin:0 0 4px 0;"><strong>${clean}</strong></p>`;
         }).join('')}
-        <p style="margin:14px 0 4px 0;"><strong>Transcription :</strong></p>
+        <p style="margin:14px 0 4px 0;"><strong>Transcription:</strong></p>
         <p style="margin:0; padding-left:10px; border-left:3px solid #ccc;">
           ${escapeHtml(transcript).replace(/\n+/g, '<br>')}
         </p>
@@ -244,11 +290,11 @@ async function processVoicemail(payload) {
       call_sid: callUniqueId, from_number: From, to_number: To,
       start_time: new Date().toISOString(), end_time: new Date().toISOString(),
       duration: durationSeconds, status: CallStatus || "processed",
-      has_message: RecordingSid ? 1 : 0, garage_id: garage.name || "garage_inconnu"
+      has_message: RecordingSid ? 1 : 0, garage_id: garage.id || "garage_inconnu"
     });
 
     saveMessage({
-      call_sid: callUniqueId, garage_id: garage.name, from_number: From,
+      call_sid: callUniqueId, garage_id: garage.id, from_number: From,
       transcript, analysis: JSON.stringify(gptAnalysis), sent_at: new Date().toISOString()
     });
 
@@ -278,7 +324,7 @@ app.post("/email-voicemail", async (req, res) => {
     if (garage) {
       saveCall({ call_sid: callSid, from_number: fromNumber, to_number: toNumber,
         start_time: new Date().toISOString(), end_time: new Date().toISOString(),
-        duration: 0, status: `blocked_${callerCountry}`, has_message: 0, garage_id: garage.name });
+        duration: 0, status: `blocked_${callerCountry}`, has_message: 0, garage_id: garage.id });
     }
     res.type('text/xml');
     return res.send('<Response><Hangup/></Response>');
@@ -307,22 +353,22 @@ app.post("/missed-call-email", async (req, res) => {
     const recordings = await twilioClient.recordings.list({ callSid: CallSid, limit: 1 });
     if (recordings?.length > 0) return;
 
-    const history = getRecentCalls(From, garage.name);
+    const history = getRecentCalls(From, garage.id);
     let historyHtml = history.length >= 1
-      ? `<p><strong>Historique récent :</strong></p><ul>${history.map(h =>
-          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "avec message" : "sans message"}</li>`
+      ? `<p><strong>Recent history:</strong></p><ul>${history.map(h =>
+          `<li>${toParisTime(h.created_at)} — ${h.has_message ? "with voicemail" : "no voicemail"}</li>`
         ).join("")}</ul><hr>`
       : "";
 
     await sgMail.send({
       to: garage.to_email, bcc: BCC_MONITOR, from: garage.from_email,
-      subject: `📞 Appel manqué sans message de ${From}`,
-      html: `<p><strong>Appelant :</strong> ${From}</p><p>Aucun message laissé.</p>${historyHtml}`
+      subject: `📞 Missed call, no voicemail from ${From}`,
+      html: `<p><strong>Caller:</strong> ${From}</p><p>No message left.</p>${historyHtml}`
     });
 
     saveCall({ call_sid: CallSid, from_number: From, to_number: To,
       start_time: new Date().toISOString(), end_time: new Date().toISOString(),
-      duration: 0, status: "missed", has_message: 0, garage_id: garage.name });
+      duration: 0, status: "missed", has_message: 0, garage_id: garage.id });
 
   } catch (err) {
     console.error("❌ Erreur missed-call:", err.message);
@@ -337,9 +383,9 @@ app.post("/twiml/voicemail/:to", async (req, res) => {
     const callbackUrl = process.env.PUBLIC_SERVER_URL + "/email-voicemail";
     res.type("text/xml").send(`
       <Response>
-        <Say language="fr-FR" voice="alice">Merci, laissez votre message après le bip.</Say>
+        <Say language="en-US" voice="alice">Thank you for calling. Please leave your message after the beep.</Say>
         <Record maxLength="120" playBeep="true" trim="trim-silence" action="${callbackUrl}" method="POST"/>
-        <Say language="fr-FR" voice="alice">Au revoir.</Say>
+        <Say language="en-US" voice="alice">Goodbye.</Say>
         <Hangup/>
       </Response>
     `);
@@ -350,7 +396,7 @@ app.post("/twiml/voicemail/:to", async (req, res) => {
 
 app.get("/", (req, res) => res.redirect("/dashboard.html"));
 app.get("/health", (req, res) => res.status(200).json({ status: "ok", service: "pitcall" }));
-app.get("/export", async (req, res) => {
+app.get("/export", authMiddleware, async (req, res) => {
   try {
     const calls = await getAllCalls();
     res.setHeader('Content-Type', 'application/json');

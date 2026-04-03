@@ -12,6 +12,16 @@ if (!fs.existsSync(dbFile)) {
 const db = new Database(dbFile);
 
 db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'garage',
+  garage_id TEXT,
+  display_name TEXT,
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS calls (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   call_sid TEXT UNIQUE,
@@ -52,6 +62,18 @@ export function saveMessage(messageData) {
     VALUES (@call_sid, @garage_id, @from_number, @transcript, @analysis, @sent_at)
   `);
   stmt.run(messageData);
+}
+
+export function createUser({ username, password_hash, role, garage_id, display_name }) {
+  const stmt = db.prepare(`
+    INSERT OR IGNORE INTO users (username, password_hash, role, garage_id, display_name)
+    VALUES (@username, @password_hash, @role, @garage_id, @display_name)
+  `);
+  return stmt.run({ username, password_hash, role: role || 'garage', garage_id: garage_id || null, display_name: display_name || null });
+}
+
+export function findUserByUsername(username) {
+  return db.prepare('SELECT * FROM users WHERE username = ?').get(username);
 }
 
 export function getAllCalls() {
