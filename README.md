@@ -361,4 +361,8 @@ mechanicall/
 
 ## Author
 
-ESSEC Business School — SPOC AI for Business
+Antoine TASTE
+Ismail GHMIMAT
+Kamel FALHALGOU
+Louis BECKER
+Tanguy TONEL
